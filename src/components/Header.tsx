@@ -1,11 +1,15 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, X, ChevronDown } from "lucide-react";
+
+function subscribe() {
+  return () => {};
+}
 
 const rentalsLinks = [
   { href: "/rentals/upperpoint-gate", label: "Upperpoint Gate" },
@@ -15,17 +19,15 @@ const rentalsLinks = [
 
 export default function Header() {
   const pathname = usePathname();
-  const [isMounted, setIsMounted] = useState(false);
+  const isMounted = useSyncExternalStore(subscribe, () => true, () => false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isRentalsDropdownOpen, setIsRentalsDropdownOpen] = useState(false);
+  const [menuPathname, setMenuPathname] = useState(pathname);
 
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  useEffect(() => {
+  if (pathname !== menuPathname) {
+    setMenuPathname(pathname);
     setIsMobileMenuOpen(false);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     if (isMobileMenuOpen) {

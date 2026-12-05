@@ -1,16 +1,16 @@
 "use client";
 
 import ReCAPTCHA from "react-google-recaptcha";
-import { forwardRef, useEffect, useState } from "react";
+import { forwardRef, useSyncExternalStore } from "react";
+
+function subscribe() {
+  return () => {};
+}
 
 /** Renders reCAPTCHA only after mount so the Google script runs in the browser. */
 const ContactRecaptcha = forwardRef<ReCAPTCHA, { sitekey: string }>(
   function ContactRecaptcha({ sitekey }, ref) {
-    const [mounted, setMounted] = useState(false);
-
-    useEffect(() => {
-      setMounted(true);
-    }, []);
+    const mounted = useSyncExternalStore(subscribe, () => true, () => false);
 
     if (!mounted) {
       return (
